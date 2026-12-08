@@ -1,0 +1,29 @@
+body {
+  margin: 0;
+  background-color: black;
+  font-family: Georgia, serif;
+}
+
+canvas {
+  display: block;
+}
+
+#message {
+  position: absolute;
+  top: 10%;
+  left: 5%;
+  width: 90%;
+  text-align: center;
+  color: #f5efe6;
+  font-size: 28px;
+}
+
+#status {
+  position: absolute;
+  top: 3%;
+  left: 5%;
+  width: 90%;
+  text-align: center;
+  color: #7d8594;
+  font-size: 14px;
+}
