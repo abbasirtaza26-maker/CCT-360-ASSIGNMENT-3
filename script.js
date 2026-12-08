@@ -1,12 +1,8 @@
-// ===== BEFORE THE APPLAUSE =====
-// 5 scenes: 0 Practice, 1 Rehearsal, 2 Backstage, 3 Stage, 4 Silence
-
 var canvas = document.getElementById("piano");
 var ctx = canvas.getContext("2d");
 var messageBox = document.getElementById("message");
 var statusBox = document.getElementById("status");
 
-// ----- sounds (the <audio> tags in index.html) -----
 var notes = [];
 for (var n = 1; n <= 8; n++) {
   notes.push(document.getElementById("note" + n));
@@ -16,27 +12,25 @@ var heartbeat = document.getElementById("heartbeat");
 var crowd = document.getElementById("crowd");
 var applause = document.getElementById("applause");
 
-// the crowd restarts itself when it ends
 crowd.addEventListener("ended", function () {
   crowd.currentTime = 0;
   crowd.play();
 });
 
-// ----- state -----
 var keys = ["a", "s", "d", "f", "g", "h", "j", "k"];
 var keysCaps = ["A", "S", "D", "F", "G", "H", "J", "K"];
 var isDown = [false, false, false, false, false, false, false, false];
-var passage = [0, 2, 4, 7, 4, 2, 1, 0]; // the piece he has to play
+var passage = [0, 2, 4, 7, 4, 2, 1, 0];
 var sceneNames = ["Practice", "Rehearsal", "Backstage", "Stage", "Silence"];
 var bgColors = ["#2a3042", "#3a3a46", "#33263f", "#3d1818", "#1c1c24"];
 
 var scene = 0;
-var step = 0;        // how far through the passage
+var step = 0;
 var mistakes = 0;
-var presses = 0;     // key presses in Practice
-var tempo = 900;     // milliseconds between metronome ticks
-var fear = 0;        // 0 to 1, Backstage
-var beat = 0;        // keeps counting up, drives the beating circle
+var presses = 0;
+var tempo = 900;
+var fear = 0;
+var beat = 0;
 var breathing = false;
 var shake = 0;
 var redFlash = 0;
@@ -45,7 +39,6 @@ var metro;
 var timer;
 var message = "";
 
-// ----- canvas size (responsive) -----
 function resize() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
@@ -53,7 +46,6 @@ function resize() {
 window.onresize = resize;
 resize();
 
-// ----- text -----
 function updateText() {
   var status = sceneNames[scene] + " (" + (scene + 1) + "/5)";
   if (scene === 0 || scene === 1 || scene === 3) {
@@ -66,7 +58,6 @@ function updateText() {
   messageBox.textContent = message;
 }
 
-// ----- metronome -----
 function startMetro() {
   clearInterval(metro);
   metro = setInterval(function () {
@@ -75,7 +66,6 @@ function startMetro() {
   }, tempo);
 }
 
-// ----- change scene -----
 function setScene(s) {
   scene = s;
   step = 0;
@@ -94,7 +84,7 @@ function setScene(s) {
     message = "Rehearsal. Not one wrong note. Follow the glowing key. It gets faster.";
   }
   if (s === 2) {
-    fear = 0.6; // you start nervous
+    fear = 0.6;
     heartbeat.volume = 0.1;
     heartbeat.currentTime = 0;
     heartbeat.play();
@@ -102,13 +92,12 @@ function setScene(s) {
     crowd.currentTime = 0;
     crowd.play();
     message = "Backstage. You can hear them out there. What if you aren't perfect? Hold the mouse button down until you calm down.";
-    // if you never calm down, you are pushed on stage anyway
     timer = setTimeout(function () {
       setScene(3);
     }, 15000);
   }
   if (s === 3) {
-    mistakes = 0; // only mistakes on stage count
+    mistakes = 0;
     message = "The hall goes quiet. Play it from memory. Every mistake is counted.";
   }
   if (s === 4) {
@@ -130,10 +119,9 @@ function setScene(s) {
   updateText();
 }
 
-// ----- playing a key -----
 function pressKey(i) {
   if (scene === 2 || scene === 4) {
-    return; // no sound in Backstage or Silence
+    return;
   }
   glow[i] = 1;
   notes[i].currentTime = 0;
@@ -170,7 +158,6 @@ function pressKey(i) {
   updateText();
 }
 
-// ----- keyboard -----
 document.addEventListener("keydown", function (e) {
   if (e.key === " " && scene === 0 && presses >= 10) {
     e.preventDefault();
@@ -185,7 +172,7 @@ document.addEventListener("keydown", function (e) {
   }
   for (var i = 0; i < 8; i++) {
     if (e.key === keys[i] || e.key === keysCaps[i]) {
-      if (isDown[i] === false) { // a held key only counts once
+      if (isDown[i] === false) {
         isDown[i] = true;
         pressKey(i);
       }
@@ -201,7 +188,6 @@ document.addEventListener("keyup", function (e) {
   }
 });
 
-// ----- mouse: click keys, or hold to breathe -----
 document.addEventListener("mousedown", function (e) {
   var rect = canvas.getBoundingClientRect();
   var x = (e.clientX - rect.left) * (canvas.width / rect.width);
@@ -219,14 +205,13 @@ document.addEventListener("mouseup", function () {
   breathing = false;
 });
 
-// ----- drawing -----
 function drawKeys(timestamp) {
   var w = canvas.width;
   var h = canvas.height;
   var keyW = w / 8;
   var jitter = 0;
   if (scene === 3) {
-    jitter = Math.min(12, 2 + mistakes); // the stage makes the keys tremble
+    jitter = Math.min(12, 2 + mistakes);
   }
 
   for (var i = 0; i < 8; i++) {
@@ -241,7 +226,6 @@ function drawKeys(timestamp) {
     ctx.fillRect(x + 3, y, keyW - 6, h * 0.35);
     glow[i] = glow[i] * 0.92;
 
-    // Rehearsal: the next key gets a pulsing red outline
     if (scene === 1 && i === passage[step]) {
       ctx.strokeStyle = "#ff5050";
       ctx.lineWidth = 6 + Math.sin(timestamp * 0.008) * 4;
@@ -249,7 +233,6 @@ function drawKeys(timestamp) {
     }
   }
 
-  // progress dots
   if (scene === 1 || scene === 3) {
     for (var d = 0; d < 8; d++) {
       ctx.beginPath();
@@ -273,7 +256,6 @@ function draw(timestamp) {
   ctx.fillStyle = bgColors[scene];
   ctx.fillRect(0, 0, w, h);
 
-  // screen shake after a mistake
   ctx.save();
   if (shake > 0.5) {
     ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
@@ -285,7 +267,6 @@ function draw(timestamp) {
   }
 
   if (scene === 3) {
-    // spotlight that pulses
     ctx.beginPath();
     ctx.arc(w / 2, h * 0.35, 120 + Math.sin(timestamp * 0.003) * 15, 0, Math.PI * 2);
     ctx.fillStyle = "rgba(255, 220, 120, 0.15)";
@@ -294,7 +275,6 @@ function draw(timestamp) {
   }
 
   if (scene === 2) {
-    // fear rises, holding the mouse down calms it
     fear = fear + 0.0012;
     if (breathing) {
       fear = fear - 0.004;
@@ -303,12 +283,10 @@ function draw(timestamp) {
     heartbeat.volume = 0.1 + fear * 0.9;
     crowd.volume = 0.1 + fear * 0.5;
 
-    // fully calm: walk on stage
     if (fear === 0) {
       setScene(3);
     }
 
-    // a beating circle: the more fear, the faster it beats
     beat = beat + 0.08 + fear * 0.2;
     ctx.beginPath();
     ctx.arc(w / 2, h / 2, 25 + Math.sin(beat) * 10, 0, Math.PI * 2);
@@ -317,7 +295,6 @@ function draw(timestamp) {
   }
 
   if (scene === 4) {
-    // one quiet dot, barely there
     ctx.beginPath();
     ctx.arc(w / 2, h / 2, 6 + Math.sin(timestamp * 0.0015) * 2, 0, Math.PI * 2);
     ctx.fillStyle = "#777777";
@@ -325,7 +302,6 @@ function draw(timestamp) {
   }
   ctx.restore();
 
-  // the walls close in: four dark rectangles that grow with fear
   if (scene === 2) {
     var insetX = fear * (w / 2 - 60) + Math.sin(beat) * 6 * fear;
     var insetY = fear * (h / 2 - 60) + Math.sin(beat) * 6 * fear;
@@ -336,7 +312,6 @@ function draw(timestamp) {
     ctx.fillRect(w - insetX, 0, insetX, h);
   }
 
-  // red flash on a mistake
   if (redFlash > 0.02) {
     ctx.fillStyle = "rgba(255, 0, 0, " + redFlash * 0.4 + ")";
     ctx.fillRect(0, 0, w, h);
